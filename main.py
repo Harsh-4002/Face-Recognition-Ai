@@ -39,7 +39,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "https://quickedash.com",
+        "YOUR_FRONTEND_URL",
     ],
     allow_credentials=True,
     allow_methods=["*"],
