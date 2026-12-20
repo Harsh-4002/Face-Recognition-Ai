@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 import shutil
+import uuid
 import os
 import json
 from dotenv import load_dotenv
@@ -105,12 +106,21 @@ def home(request: Request):
 # -------------------------
 def save_file(file: UploadFile, name: str):
 
-    path = f"{UPLOAD_DIR}/{name}"
+    ext = os.path.splitext(name)[1] or ".jpg"
+    path = f"{UPLOAD_DIR}/{uuid.uuid4().hex}{ext}"
 
     with open(path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
 
     return path
+
+
+def remove_files(*paths):
+    for p in paths:
+        try:
+            os.remove(p)
+        except OSError:
+            pass
 
 
 # -------------------------
@@ -129,9 +139,12 @@ async def register_face(
     left_path = save_file(left, "left.jpg")
     right_path = save_file(right, "right.jpg")
 
-    front_enc = get_face_encoding(front_path)
-    left_enc = get_face_encoding(left_path)
-    right_enc = get_face_encoding(right_path)
+    try:
+        front_enc = get_face_encoding(front_path)
+        left_enc = get_face_encoding(left_path)
+        right_enc = get_face_encoding(right_path)
+    finally:
+        remove_files(front_path, left_path, right_path)
 
     if not all([front_enc, left_enc, right_enc]):
         return {
@@ -162,7 +175,10 @@ async def verify_face(
 
     file_path = save_file(file, "verify.jpg")
 
-    new_encoding = get_face_encoding(file_path)
+    try:
+        new_encoding = get_face_encoding(file_path)
+    finally:
+        remove_files(file_path)
 
     if new_encoding is None:
         return {
