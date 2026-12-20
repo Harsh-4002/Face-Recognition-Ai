@@ -16,6 +16,7 @@ A lightweight face registration and verification API built with **FastAPI** and 
 - API-key authentication on every route except the health check and docs
 - Per-IP rate limiting (SlowAPI)
 - CORS restricted to your own frontend
+- Uploaded images are held only temporarily: each request saves them under a unique random name and deletes them right after processing
 - Model loaded once at startup, not per request
 - Interactive API docs at `/docs`
 
@@ -74,7 +75,6 @@ Then open http://127.0.0.1:8000/docs. The first start downloads the `buffalo_l` 
 
 - The match threshold (0.6) is a default and has not been benchmarked on a labelled dataset yet
 - No liveness or anti-spoofing check, so a printed photo could pass
-- Uploaded images are written to a local `uploads/` folder with fixed file names. A production version should use unique temporary files and delete them after processing
 - Embeddings are biometric data, so the calling application should store them encrypted and get user consent
 
 ## Project structure
